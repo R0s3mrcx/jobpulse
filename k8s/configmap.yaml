@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jobpulse-config
+  namespace: jobpulse
+data:
+  STATUS_FILE_PATH: "/data/status.json"

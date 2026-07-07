@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: jobpulse-svc
+  namespace: jobpulse
+spec:
+  selector:
+    app: jobpulse-api
+  ports:
+    - port: 8000
+      targetPort: 8000

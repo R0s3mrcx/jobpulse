@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: jobpulse-cron
+  namespace: jobpulse
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cron-runner
+              image: jobpulse:latest
+              imagePullPolicy: IfNotPresent
+              command: ["python", "job.py"]
+              envFrom:
+                - configMapRef:
+                    name: jobpulse-config
+              volumeMounts:
+                - name: status-storage
+                  mountPath: /data
+          volumes:
+            - name: status-storage
+              persistentVolumeClaim:
+                claimName: jobpulse-pvc

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jobpulse-api
+  namespace: jobpulse
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jobpulse-api
+  template:
+    metadata:
+      labels:
+        app: jobpulse-api
+    spec:
+      containers:
+        - name: api
+          image: jobpulse:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: jobpulse-config
+          volumeMounts:
+            - name: status-storage
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+      volumes:
+        - name: status-storage
+          persistentVolumeClaim:
+            claimName: jobpulse-pvc
