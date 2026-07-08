@@ -8,34 +8,27 @@
 
 A lightweight Kubernetes application that runs scheduled jobs and exposes their status through a FastAPI service.
 
-The project combines Kubernetes Deployments, CronJobs, ConfigMaps, Persistent Volumes, Docker and FastAPI into a small operational workflow.
+The project combines Kubernetes, Docker, FastAPI, Persistent Volumes, ConfigMaps, and CronJobs into a small container orchestration workflow.
 
 # Architecture
 
 ```text
-                 every 5 minutes
-        +----------------------+
-        |      CronJob         |
-        |       job.py         |
-        +----------+-----------+
-                   |
-                   | writes
-                   v
-      +-----------------------------+
-      | PersistentVolumeClaim       |
-      |     /data/status.json       |
-      +-------------+---------------+
-                    ^
-                    | reads
-                    |
-        +-----------+-----------+
-        |      FastAPI API      |
-        | Deployment + Service  |
-        +-----------+-----------+
-                    |
-                 ClusterIP
-                    |
-                 Client
+             Kubernetes CronJob
+                     │
+                     ▼
+              Writes status.json
+                     │
+                     ▼
+        PersistentVolumeClaim (PVC)
+                     ▲
+                     │
+             Reads status.json
+                     │
+                     ▼
+               FastAPI Service
+                     │
+                     ▼
+                   Client
 ```
 
 # Components
